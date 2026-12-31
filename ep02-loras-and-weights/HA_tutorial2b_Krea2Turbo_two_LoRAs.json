@@ -1,0 +1,880 @@
+{
+  "id": "ha-tutorial2-stacked",
+  "revision": 0,
+  "last_node_id": 20,
+  "last_link_id": 13,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        400,
+        82
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "krea2_turbo_bf16.safetensors",
+        "default"
+      ],
+      "title": "Load Diffusion Model"
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [
+        40,
+        200
+      ],
+      "size": [
+        400,
+        106
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "qwen3vl_4b_bf16.safetensors",
+        "krea2",
+        "default"
+      ],
+      "title": "Load Text Encoder (CLIP)"
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        40,
+        364
+      ],
+      "size": [
+        400,
+        58
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "qwen_image_vae.safetensors"
+      ],
+      "title": "Load VAE"
+    },
+    {
+      "id": 11,
+      "type": "Note",
+      "pos": [
+        40,
+        480
+      ],
+      "size": [
+        400,
+        330
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "1  Load models\n\nThree files make the model work:\n\nDiffusion Model: the part that draws the image.\n\nText Encoder (CLIP): reads your prompt and turns the words into something the model understands.\n\nVAE: turns the model's result into a normal picture you can see.\n\nThese are the official Krea 2 Turbo files (bf16). On a smaller GPU you can use the fp8_scaled versions instead."
+      ],
+      "title": "About the loaders"
+    },
+    {
+      "id": 4,
+      "type": "CLIPTextEncode",
+      "pos": [
+        1040,
+        60
+      ],
+      "size": [
+        440,
+        250
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            3,
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "a fluffy orange cat sitting on a windowsill in soft morning light, monochrome ink wash style, rainy window style"
+      ],
+      "title": "Positive Prompt (what you want)"
+    },
+    {
+      "id": 5,
+      "type": "ConditioningZeroOut",
+      "pos": [
+        1040,
+        370
+      ],
+      "size": [
+        440,
+        60
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ConditioningZeroOut",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "title": "Negative: empty (Turbo does not use it)"
+    },
+    {
+      "id": 12,
+      "type": "Note",
+      "pos": [
+        1040,
+        640
+      ],
+      "size": [
+        440,
+        300
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "3  Prompt\n\nType what you want to see in the Positive Prompt box. Plain sentences work well.\n\nThe KSampler also asks for a Negative Prompt (things to avoid). Krea 2 Turbo runs at CFG 1, so the negative is ignored. ConditioningZeroOut simply gives it an empty negative.\n\nKeep the prompt and seed the same while you compare LoRA weights."
+      ],
+      "title": "About the prompt"
+    },
+    {
+      "id": 6,
+      "type": "EmptyLatentImage",
+      "pos": [
+        1580,
+        60
+      ],
+      "size": [
+        320,
+        106
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyLatentImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1
+      ],
+      "title": "Empty Latent Image (size)"
+    },
+    {
+      "id": 13,
+      "type": "Note",
+      "pos": [
+        1580,
+        640
+      ],
+      "size": [
+        320,
+        300
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "4  Size\n\nThe Empty Latent Image is a blank canvas. Width and height set the size of your picture in pixels. 1024 x 1024 is a square.\n\nThe model does not draw on normal pixels. It works in a smaller, compressed form called a latent, and the VAE turns that into the final picture at the end.\n\nBatch size is how many images to make at once. Keep it at 1."
+      ],
+      "title": "About size"
+    },
+    {
+      "id": 7,
+      "type": "KSampler",
+      "pos": [
+        2000,
+        60
+      ],
+      "size": [
+        340,
+        262
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 13
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 3
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 5
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        1234,
+        "fixed",
+        8,
+        1.0,
+        "euler",
+        "simple",
+        1.0
+      ],
+      "title": "KSampler"
+    },
+    {
+      "id": 8,
+      "type": "VAEDecode",
+      "pos": [
+        2000,
+        380
+      ],
+      "size": [
+        340,
+        46
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 7
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            9,
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "title": "VAE Decode"
+    },
+    {
+      "id": 14,
+      "type": "Note",
+      "pos": [
+        2000,
+        640
+      ],
+      "size": [
+        340,
+        300
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "5  Sample\n\nThe KSampler starts from noise and cleans it up step by step until the image matches your prompt.\n\nSeed: the starting noise. Same seed and same settings gives the same image.\nSteps: how many cleanup steps. Turbo is made for 8.\nCFG: how strictly it follows your prompt. Turbo uses 1.\nSampler and scheduler: the method, and the step schedule, used to clean up the noise.\n\nVAE Decode turns the finished latent into a picture."
+      ],
+      "title": "About sampling"
+    },
+    {
+      "id": 9,
+      "type": "PreviewImage",
+      "pos": [
+        2440,
+        60
+      ],
+      "size": [
+        460,
+        520
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "title": "Preview Image (look only)"
+    },
+    {
+      "id": 10,
+      "type": "SaveImage",
+      "pos": [
+        2440,
+        640
+      ],
+      "size": [
+        460,
+        560
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "HA_tutorial2_stacked_Krea2Turbo"
+      ],
+      "title": "Save Image (writes a file)"
+    },
+    {
+      "id": 15,
+      "type": "Note",
+      "pos": [
+        2940,
+        60
+      ],
+      "size": [
+        330,
+        250
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "6  See or save\n\nPreview Image shows the result on screen only. It is kept in a temporary folder and can disappear.\n\nSave Image writes the picture to your ComfyUI/output folder, using the file name prefix in the box.\n\nBoth show the same image. Use Preview to try things quickly, and Save to keep the ones you like."
+      ],
+      "title": "Preview vs Save"
+    },
+    {
+      "id": 16,
+      "type": "Note",
+      "pos": [
+        2940,
+        360
+      ],
+      "size": [
+        330,
+        170
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "StudioAIAtelier\nComfyUI Tutorial, Episode 2\n\nX: @StudioAIAtelier\nstudioaiatelier@gmail.com\ngithub.com/studio-ai-atelier"
+      ],
+      "title": "StudioAIAtelier",
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 17,
+      "type": "Note",
+      "pos": [
+        2940,
+        580
+      ],
+      "size": [
+        330,
+        200
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "How to run\n\n1. Check the model files in group 1.\n2. Select your LoRA and its strength in group 2.\n3. Add the LoRA's trigger words to your prompt.\n4. Press Run (or Ctrl + Enter).\n\nNo custom nodes are needed."
+      ],
+      "title": "How to run"
+    },
+    {
+      "id": 18,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        490,
+        60
+      ],
+      "size": [
+        450,
+        82
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 11
+        },
+        {
+          "name": "lora_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "lora_name"
+          }
+        },
+        {
+          "name": "strength_model",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "strength_model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "krea2_darkbrush.safetensors",
+        0.7
+      ],
+      "title": "Load LoRA 1 (ink)"
+    },
+    {
+      "id": 19,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        490,
+        200
+      ],
+      "size": [
+        450,
+        82
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 12
+        },
+        {
+          "name": "lora_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "lora_name"
+          }
+        },
+        {
+          "name": "strength_model",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "strength_model"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "krea2_rainywindow.safetensors",
+        0.3
+      ],
+      "title": "Load LoRA 2 (rainy window)"
+    },
+    {
+      "id": 20,
+      "type": "Note",
+      "pos": [
+        490,
+        340
+      ],
+      "size": [
+        450,
+        600
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "2  Add LoRAs\n\nTwo LoRAs in a chain: the model goes through the first one, then the second.\n\nStart both below full strength so they do not overpower each other.\n\nSet either strength to 0 to turn that LoRA off."
+      ],
+      "title": "About LoRAs"
+    }
+  ],
+  "links": [
+    [
+      2,
+      2,
+      0,
+      4,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      4,
+      0,
+      7,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      5,
+      5,
+      0,
+      7,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
+      3,
+      "LATENT"
+    ],
+    [
+      7,
+      7,
+      0,
+      8,
+      0,
+      "LATENT"
+    ],
+    [
+      8,
+      3,
+      0,
+      8,
+      1,
+      "VAE"
+    ],
+    [
+      9,
+      8,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      8,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      1,
+      0,
+      18,
+      0,
+      "MODEL"
+    ],
+    [
+      12,
+      18,
+      0,
+      19,
+      0,
+      "MODEL"
+    ],
+    [
+      13,
+      19,
+      0,
+      7,
+      0,
+      "MODEL"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1  Load models",
+      "bounding": [
+        20,
+        0,
+        440,
+        830
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2  Add LoRA",
+      "bounding": [
+        470,
+        0,
+        510,
+        960
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3  Prompt",
+      "bounding": [
+        1020,
+        0,
+        480,
+        960
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "4  Size",
+      "bounding": [
+        1560,
+        0,
+        360,
+        960
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "5  Sample",
+      "bounding": [
+        1980,
+        0,
+        380,
+        960
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "6  See or save",
+      "bounding": [
+        2420,
+        0,
+        870,
+        1220
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [
+        40,
+        60
+      ]
+    }
+  },
+  "version": 0.4
+}
